@@ -18,7 +18,16 @@ I added a skill for creating new routes or making changes to exisiting routes. T
 I added a command that looks for changes within the working project. It makes worth a shortcut because claude can look through the entire project for changed/staged and recently committed files, thus showing what has recently changed.
 
 ## Hook
-I added a hook for checking if comments were added to newly added files or edited files. The hooks is called commentHook. This will write back to claude stating if the files newly written/editied have correct comments within them.
+I added a hook called commentHook (`.claude/hooks/commentHook.js`). It runs on the **PostToolUse** event with the matcher `Edit|Write`. PostToolUse fires *after* the edit or write has already happened, so the hook reacts to the change; it cannot prevent it.
+
+What it enforces:
+- Style (single quotes, semicolons, trailing commas): the hook runs `eslint --fix` on the written file, so the file is corrected on disk. Prettier (`.prettierrc`) was removed, and ESLint (`eslint.config.js`) now owns these rules.
+- Comments: ESLint cannot write comments, so if the changed code (3+ non-blank lines) has none, the hook returns `decision: "block"` with a reason and Claude has to go back and fix the file.
+- Anything ESLint cannot auto-fix is reported in that same block reason.
 
 ## Headless run
-I ran the command to list all directories within this project headless, using the --allowedTools only parameter so that claude could only use that tool that is part of the allowed permissions within the configuration for the mcp tools. The --allowedTools parameter was used when calling list_directory_with_sizes so that only a specific tool was used from the allowed list of mcp tools.
+I ran the command to list all directories within this project headless, with this exact value:
+
+`--allowedTools "mcp__filesystem__list_directory_with_sizes"`
+
+That one tool was sufficient because listing directories is a read-only operation and `list_directory_with_sizes` already returns every entry in a directory along with its size. No read, write or search tool was needed. The tool is also in `permissions.allow` in `.claude/settings.json`, so the headless run had no permission prompt to stall on, and Claude could not use any other tool.
