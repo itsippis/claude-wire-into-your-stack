@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.js\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/commentHook.js\""
           }
         ]
       }
