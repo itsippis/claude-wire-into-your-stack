@@ -32,3 +32,6 @@ Creates a user. Body requires `name` and `email`; returns `201` with the created
 
 ### PUT /users/:id
 Updates an existing user. Body may include `name`, `email`, or both. Returns the updated user, `400` if neither field is given, or `404` if the user does not exist.
+
+### DELETE /users/:id
+Deletes a user and returns the deleted user with `200`. Returns `400` if the id is not a number, or `404` if the user does not exist.
